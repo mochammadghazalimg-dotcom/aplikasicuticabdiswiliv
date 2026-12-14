@@ -328,16 +328,16 @@
                     </div>
                 </div>
 
-                <!-- INPUT DINAS LUAR / SAKIT / IZIN (KHUSUS SUPABASE) -->
+                <!-- INPUT DINAS LUAR / SAKIT / IZIN (KHUSUS SPREADSHEET) -->
                 <div id="view-input-absensi-khusus" class="page-view hidden fade-in">
                     <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
                         <div class="flex items-center justify-between border-b pb-4 mb-6">
                             <div>
                                 <h3 class="text-xl font-bold text-gray-800">Form Input Dinas Luar / Sakit / Izin</h3>
-                                <p class="text-xs text-gray-500 mt-1">Data tersimpan langsung ke database absensi Supabase (tidak masuk Riwayat Cuti).</p>
+                                <p class="text-xs text-gray-500 mt-1">Data tersimpan langsung ke database Spreadsheet (tidak masuk Riwayat Cuti).</p>
                             </div>
                             <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <i class="fas fa-database mr-1"></i> Supabase Direct
+                                <i class="fas fa-table mr-1"></i> Spreadsheet Direct
                             </span>
                         </div>
 
@@ -1126,7 +1126,7 @@
 
             const btn = document.getElementById('btn-submit-absensi-khusus');
             const originalHTML = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim ke Supabase...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan ke Spreadsheet...';
             btn.disabled = true;
 
             google.script.run
@@ -1141,14 +1141,13 @@
 
                     if (res && res.success) {
                         let infoTambahan = res.dilewati > 0 ? ` (${res.dilewati} tanggal dilewati karena sudah tercatat sebelumnya)` : '';
-                        showMessage('Berhasil Tersimpan', `Data ${dataKirim.jenis} untuk ${dataKirim.nama} sebanyak ${res.jumlahHari} hari kerja berhasil dikirim ke Supabase${infoTambahan}.`, 'success');
+                        showMessage('Berhasil Tersimpan', `Data ${dataKirim.jenis} untuk ${dataKirim.nama} sebanyak ${res.jumlahHari} hari kerja berhasil disimpan ke Spreadsheet${infoTambahan}.`, 'success');
                         loadFormAbsensiKhusus();
                     } else {
-                        showMessage('Gagal Menyimpan', (res && res.message) ? res.message : 'Gagal menyimpan data ke Supabase.', 'error');
+                        showMessage('Gagal Menyimpan', (res && res.message) ? res.message : 'Gagal menyimpan data ke Spreadsheet.', 'error');
                     }
                 })
                 .simpanStatusAbsensiSupabase(dataKirim.nip, dataKirim.nama, dataKirim.sekolah, dataKirim.jenis, dataKirim.tglMulai, dataKirim.tglAkhir);
-        }
 
         function updateFormRules(nip) {
             const jenisSelect = document.getElementById('cuti-jenis');
@@ -1445,11 +1444,7 @@
             google.script.run.withSuccessHandler(function(res) {
                 dbCuti.push({ id: newId, nip: asn.nip, nama: asn.nama, jenis: jenis, tglMulai: mulai, tglAkhir: tglAkhir, durasi: durasi, satuan: satuan, status: 'Disetujui', tglAju: today, alasan: alasan });
                 document.getElementById('btn-submit-cuti').innerText = "Ajukan Cuti";
-                if (res && res.supabase && res.supabase.success === false) {
-                    showMessage('Tersimpan di Spreadsheet (Supabase Gagal)', 'Data cuti masuk Spreadsheet, namun gagal ke Supabase: ' + res.supabase.message, 'warning');
-                } else {
-                    showMessage('Berhasil Disetujui', 'Pengajuan cuti otomatis disetujui & tersinkron ke Supabase.', 'success');
-                }
+                showMessage('Berhasil Disetujui', 'Pengajuan cuti otomatis disetujui & tersimpan di Spreadsheet.', 'success');
                 navigate('riwayat');
             }).simpanCuti(newId, asn.nip, asn.nama, jenis, mulai, tglAkhir, durasi, satuan, 'Disetujui', today, alasan, JSON.stringify(asn.cutiDiambil));
         }
