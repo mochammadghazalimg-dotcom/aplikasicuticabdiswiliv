@@ -326,9 +326,16 @@ function getDB() {
     return { nip: r[0], nama: r[1], username: r[2], password: r[3], role: r[4] ? r[4] : 'Admin', id: r[5] ? r[5] : Date.now() + Math.floor(Math.random()*1000) }; 
   }).filter(function(u){ return u.username; });
 
-  var sASN = ss.getSheetByName("Data_ASN").getDataRange().getValues().slice(1);
+  var sASN = ss.getSheetByName("Data_ASN").getDataRange().getDisplayValues().slice(1);
   var dbASN = sASN.map(function(r) { 
-    return { nip: r[0], nama: r[1], status: r[2], jabatan: r[3], sekolah: r[4], cutiDiambil: r[5] ? JSON.parse(r[5]) : {'Tahunan':0,'Besar':0,'Sakit':0,'Melahirkan':0,'Alasan Penting':0,'CLTN':0} }; 
+    return { 
+      nip: String(r[0]).trim(), 
+      nama: r[1], 
+      status: r[2], 
+      jabatan: r[3], 
+      sekolah: r[4], 
+      cutiDiambil: r[5] ? JSON.parse(r[5]) : {'Tahunan':0,'Besar':0,'Sakit':0,'Melahirkan':0,'Alasan Penting':0,'CLTN':0} 
+    }; 
   }).filter(function(a){ return a.nip; });
 
   var sCuti = ss.getSheetByName("Riwayat_Cuti").getDataRange().getValues().slice(1);
@@ -358,7 +365,7 @@ function getDB() {
 function simpanCuti(id, nip, nama, jenis, tglMulai, tglAkhir, durasi, satuan, status, tglAju, alasan, updatedCutiDiambilStr) {
   var ss = SpreadsheetApp.openById(SHEET_ID);
   var sheetCuti = ss.getSheetByName("Riwayat_Cuti");
-  sheetCuti.appendRow([id, nip, nama, jenis, tglMulai, tglAkhir, durasi, satuan, status, tglAju, alasan]);
+  sheetCuti.appendRow([id, "'" + String(nip).trim(), nama, jenis, tglMulai, tglAkhir, durasi, satuan, status, tglAju, alasan]);
   
   var sekolahPegawai = "-";
   var sheetASN = ss.getSheetByName("Data_ASN");
@@ -389,7 +396,7 @@ function simpanCuti(id, nip, nama, jenis, tglMulai, tglAkhir, durasi, satuan, st
       }
     }
     if (!found) {
-      sheetRekapan.appendRow([nip, nama, "", "", tglAju]);
+      sheetRekapan.appendRow(["'" + String(nip).trim(), nama, "", "", tglAju]);
     }
   }
 
