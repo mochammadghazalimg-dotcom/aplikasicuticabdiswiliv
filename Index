@@ -712,18 +712,67 @@
         // Mengisi pilihan nama sekolah di filter Data ASN
         function initFilterSekolah() {
             const select = document.getElementById('filter-sekolah');
-            listSekolah = [...new Set(dbASN.map(a => a.sekolah))].filter(s => s && s.trim() !== '-').sort();
-            
-            select.innerHTML = '<option value="">-- Tampilkan Semua Sekolah --</option>';
+            listSekolah = [...new Set(dbASN.map(a => a.sekolah))].filter(s => s && s.trim() !== '-');
+
+            // Kelompokkan sekolah: Negeri per Kabupaten, dan Swasta di paling bawah
+            const grup = {
+                'SIDRAP': [],
+                'SOPPENG': [],
+                'WAJO': [],
+                'LAINNYA': [],
+                'SWASTA': []
+            };
+
             listSekolah.forEach(s => {
-                select.innerHTML += `<option value="${s}">${s}</option>`;
+                const namaUpper = s.toUpperCase().trim();
+                const isNegeri = namaUpper.startsWith('SMAN') || namaUpper.startsWith('SMKN') || namaUpper.startsWith('SLBN');
+
+                if (!isNegeri) {
+                    grup['SWASTA'].push(s);
+                } else if (namaUpper.includes('SIDRAP')) {
+                    grup['SIDRAP'].push(s);
+                } else if (namaUpper.includes('SOPPENG')) {
+                    grup['SOPPENG'].push(s);
+                } else if (namaUpper.includes('WAJO')) {
+                    grup['WAJO'].push(s);
+                } else {
+                    grup['LAINNYA'].push(s);
+                }
             });
 
-            // Set default agar hanya SMAN 1 WAJO yang tampil pertama kali agar tidak hang
+            // Urutkan rapi di dalam masing-masing grup (SMAN 1, SMAN 2, ... SMAN 10, SMKN, SLBN)
+            const naturalSort = (a, b) => a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
+            Object.keys(grup).forEach(k => grup[k].sort(naturalSort));
+
+            select.innerHTML = '<option value="">-- Tampilkan Semua Sekolah --</option>';
+
+            const urutanGrup = [
+                { key: 'SIDRAP', label: 'KAB. SIDRAP' },
+                { key: 'SOPPENG', label: 'KAB. SOPPENG' },
+                { key: 'WAJO', label: 'KAB. WAJO' },
+                { key: 'LAINNYA', label: 'NEGERI LAINNYA' },
+                { key: 'SWASTA', label: 'SEKOLAH SWASTA' }
+            ];
+
+            urutanGrup.forEach(g => {
+                if (grup[g.key].length > 0) {
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = g.label;
+                    grup[g.key].forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s;
+                        opt.textContent = s;
+                        optgroup.appendChild(opt);
+                    });
+                    select.appendChild(optgroup);
+                }
+            });
+
+            // Set default tampilan awal
             if (listSekolah.includes('SMAN 1 WAJO')) {
                 select.value = 'SMAN 1 WAJO';
             } else if (listSekolah.length > 0) {
-                select.value = listSekolah[0]; // Set ke sekolah pertama jika SMAN 1 tidak ada
+                select.value = select.options[1] ? select.options[1].value : '';
             }
         }
 
